@@ -94,6 +94,15 @@ Khaki (light), Graphite and Midnight (dark). There is no high-contrast theme. Th
 background is off by default; the play/pause toggle turns it on, and `prefers-reduced-motion`
 always forces it off. Colour contrast is checked in `src/test/theme.test.tsx`.
 
+## Browser checks
+
+`npm run e2e` (`scripts/e2e.mjs`) builds the app, serves it with `vite preview` and drives Chrome
+through the whole loop (start, review, explain, feedback, report) in Khaki, Graphite and Midnight
+at 1280 px and 390 px. It fails on any serious or critical axe violation, any horizontal overflow,
+a theme that is not applied, motion that is not static by default, or a motion toggle that Tab
+and Space cannot reach. It also adds a missing file to the index so the "skipped files" area is
+checked. CI does not run it, because CI has no browser; set `CHROME` to point at one locally.
+
 ## Scripts
 
 ```bash
@@ -104,6 +113,7 @@ npm run lint
 npm test
 npm run build
 npm run guard       # leak guard: no private terms, no logos, no secrets
+npm run e2e         # browser checks (needs Chrome; not run in CI)
 ```
 
 All code shown in scenarios is fictional.
