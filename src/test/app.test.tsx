@@ -111,7 +111,7 @@ describe("App shell", () => {
     expect(await screen.findByRole("heading", { name: /of 5 points$/ })).toBeInTheDocument();
     expect(screen.getByText(/SECRET-SUMMARY/)).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Finish session" }));
-    expect(screen.getByText("1 scenario scored.")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Session report" })).toBeInTheDocument();
   });
 
   it("shows an unavailable state for a scenario that no longer loads", async () => {

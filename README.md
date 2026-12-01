@@ -5,8 +5,8 @@ Each scenario is a small, realistic change. Some contain a planted bug, some are
 never a safe guess. You approve or reject, mark the faulty lines, explain why and pick the fix.
 
 **Status: early.** The app shell, three themes with a motion toggle, tests, CI, a leak guard, the
-scenario format with its loader, the first ten scenarios, the review screen and scoring are in place. The
-session report and the weak-spot record come next.
+scenario format with its loader, the first ten scenarios, the review screen, scoring and the session report are in
+place. The weak-spot record comes next.
 
 ## Review screen
 
@@ -24,6 +24,13 @@ decision, 2 for marking every planted fault with no extra lines (1 if partly rig
 explanation that shares enough meaningful words with the hints, and 1 for the right fix. Free text
 is matched on words, not exact phrases, so your own wording still counts. Results are kept in the
 session for the report.
+
+## Session report
+
+When a session ends (or you press End session) `src/report/SessionReport.tsx` shows a short score
+summary and then only what needs following up: wrong decisions, missed or extra lines, weak
+explanations and wrong fixes (`src/report/report.ts`). A clean session says so in one line. The
+finished session stays in `sessionStorage`, so the report is still there after a refresh.
 
 ## Stack
 

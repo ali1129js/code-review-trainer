@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { ExplainStep } from "./review/ExplainStep";
 import { Feedback } from "./review/Feedback";
 import { ReviewScreen } from "./review/ReviewScreen";
+import { buildReport } from "./report/report";
+import { SessionReport } from "./report/SessionReport";
 import { fixOptions, scoreScenario, type FixAnswer } from "./scoring/score";
 import type { ScenarioLoadResult } from "./scenarios/loader";
 import { toReviewerView, type Scenario } from "./scenarios/schema";
@@ -66,21 +68,28 @@ export function Trainer({ loaded }: Props) {
 
   const start = () => setSession(newSession(loaded.scenarios.map((s) => s.id)));
 
-  if (session === null || session.index >= session.ids.length) {
-    const reviewed = session ? Object.keys(session.results ?? {}).length : 0;
+  if (session === null) {
     return (
       <>
         <section className="panel">
-          <h2 className="panel-title">{session ? "Session complete" : "Ready to review"}</h2>
+          <h2 className="panel-title">Ready to review</h2>
           <p role="status">
-            {session
-              ? `${reviewed} scenario${reviewed === 1 ? "" : "s"} scored.`
-              : `${loaded.scenarios.length} scenario${loaded.scenarios.length === 1 ? "" : "s"} loaded.`}
+            {loaded.scenarios.length} scenario{loaded.scenarios.length === 1 ? "" : "s"} loaded.
           </p>
           <button type="button" className="btn btn-primary" onClick={start}>
-            {session ? "Start a new session" : "Start a session"}
+            Start a session
           </button>
         </section>
+        {errors}
+      </>
+    );
+  }
+
+  // The finished session stays in sessionStorage, so the report survives a refresh.
+  if (session.index >= session.ids.length) {
+    return (
+      <>
+        <SessionReport report={buildReport(session, byId)} onRestart={start} />
         {errors}
       </>
     );
@@ -139,9 +148,18 @@ export function Trainer({ loaded }: Props) {
 
   return (
     <>
-      <p className="small muted" role="status">
-        Scenario {session.index + 1} of {session.ids.length}
-      </p>
+      <div className="session-bar">
+        <p className="small muted" role="status">
+          Scenario {session.index + 1} of {session.ids.length}
+        </p>
+        <button
+          type="button"
+          className="btn"
+          onClick={() => setSession((s) => s && { ...s, index: s.ids.length })}
+        >
+          End session
+        </button>
+      </div>
       {step}
       {errors}
     </>
