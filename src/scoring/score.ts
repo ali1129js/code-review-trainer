@@ -90,7 +90,7 @@ export function fixOptions(scenario: Scenario): string[] {
   // Stable shuffle by id, so the right answer is not always first and a refresh keeps the order.
   const seed = [...scenario.id].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7);
   return [...all]
-    .map((text, i) => ({ text, k: (seed * (i + 3) * 2654435761) >>> 0 }))
+    .map((text, i) => ({ text, k: (seed * (i + 3) * 0x9e3779b1) >>> 0 }))
     .sort((a, b) => a.k - b.k)
     .map((o) => o.text);
 }
