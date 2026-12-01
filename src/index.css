@@ -308,3 +308,29 @@ input {
   margin: 0;
   flex-basis: 100%;
 }
+
+.stack {
+  display: grid;
+  gap: 0.5rem;
+}
+textarea {
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  background: var(--bg);
+  border: 2px solid var(--border);
+  border-radius: 0.5rem;
+  padding: 0.4rem 0.6rem;
+}
+fieldset {
+  border: 2px solid var(--border);
+  border-radius: 0.6rem;
+  display: grid;
+  gap: 0.4rem;
+  min-width: 0;
+}
+.choice {
+  display: flex;
+  gap: 0.5rem;
+  align-items: baseline;
+}

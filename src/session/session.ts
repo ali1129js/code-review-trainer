@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { fixAnswerSchema, resultSchema } from "../scoring/score";
 
 /**
  * The current session lives in sessionStorage: it survives a refresh (CRT-06 asks for that) but
@@ -24,6 +25,11 @@ export const sessionSchema = z.object({
   ids: z.array(z.string()),
   index: z.int().min(0),
   reviews: z.record(z.string(), reviewSchema),
+  /** Added in CRT-05; optional so sessions saved before it still load. */
+  answers: z
+    .record(z.string(), z.object({ explanation: z.string(), fix: fixAnswerSchema }))
+    .optional(),
+  results: z.record(z.string(), resultSchema).optional(),
 });
 export type Session = z.infer<typeof sessionSchema>;
 

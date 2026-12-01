@@ -1,5 +1,8 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { ExplainStep } from "./review/ExplainStep";
+import { Feedback } from "./review/Feedback";
 import { ReviewScreen } from "./review/ReviewScreen";
+import { fixOptions, scoreScenario, type FixAnswer } from "./scoring/score";
 import type { ScenarioLoadResult } from "./scenarios/loader";
 import { toReviewerView, type Scenario } from "./scenarios/schema";
 import {
@@ -64,14 +67,14 @@ export function Trainer({ loaded }: Props) {
   const start = () => setSession(newSession(loaded.scenarios.map((s) => s.id)));
 
   if (session === null || session.index >= session.ids.length) {
-    const reviewed = session ? Object.keys(session.reviews).length : 0;
+    const reviewed = session ? Object.keys(session.results ?? {}).length : 0;
     return (
       <>
         <section className="panel">
           <h2 className="panel-title">{session ? "Session complete" : "Ready to review"}</h2>
           <p role="status">
             {session
-              ? `${reviewed} review${reviewed === 1 ? "" : "s"} kept for scoring.`
+              ? `${reviewed} scenario${reviewed === 1 ? "" : "s"} scored.`
               : `${loaded.scenarios.length} scenario${loaded.scenarios.length === 1 ? "" : "s"} loaded.`}
           </p>
           <button type="button" className="btn btn-primary" onClick={start}>
@@ -85,39 +88,61 @@ export function Trainer({ loaded }: Props) {
 
   const id = session.ids[session.index] ?? "";
   const scenario: Scenario | undefined = byId.get(id);
-  const advance = (review?: Review) =>
+  const review = session.reviews[id];
+  const result = session.results?.[id];
+  const last = session.index === session.ids.length - 1;
+
+  // The step is derived from what is saved, so a refresh lands on the same step.
+  const next = () => setSession((s) => s && { ...s, index: s.index + 1 });
+  const saveReview = (r: Review) =>
+    setSession((s) => s && { ...s, reviews: { ...s.reviews, [id]: r } });
+  const saveAnswer = (explanation: string, fix: FixAnswer) => {
+    if (!scenario || !review) return;
+    const scored = scoreScenario(scenario, review, explanation, fix);
     setSession(
       (s) =>
         s && {
           ...s,
-          index: s.index + 1,
-          reviews: review ? { ...s.reviews, [id]: review } : s.reviews,
+          answers: { ...s.answers, [id]: { explanation, fix } },
+          results: { ...s.results, [id]: scored },
         },
     );
+  };
+
+  let step: ReactNode;
+  if (!scenario) {
+    step = (
+      <section className="panel" role="alert">
+        <h2 className="panel-title">Scenario unavailable</h2>
+        <p>
+          <code>{id}</code> is no longer in the scenario set or failed validation.
+        </p>
+        <button type="button" className="btn" onClick={next}>
+          Skip it
+        </button>
+      </section>
+    );
+  } else if (!review) {
+    step = <ReviewScreen key={id} scenario={toReviewerView(scenario)} onSubmit={saveReview} />;
+  } else if (!result) {
+    step = (
+      <ExplainStep
+        key={id}
+        decision={review.decision}
+        options={fixOptions(scenario)}
+        onSubmit={saveAnswer}
+      />
+    );
+  } else {
+    step = <Feedback scenario={scenario} result={result} reveal onNext={next} last={last} />;
+  }
 
   return (
     <>
       <p className="small muted" role="status">
         Scenario {session.index + 1} of {session.ids.length}
       </p>
-      {scenario ? (
-        <ReviewScreen
-          key={id}
-          scenario={toReviewerView(scenario)}
-          initial={session.reviews[id]}
-          onSubmit={advance}
-        />
-      ) : (
-        <section className="panel" role="alert">
-          <h2 className="panel-title">Scenario unavailable</h2>
-          <p>
-            <code>{id}</code> is no longer in the scenario set or failed validation.
-          </p>
-          <button type="button" className="btn" onClick={() => advance()}>
-            Skip it
-          </button>
-        </section>
-      )}
+      {step}
       {errors}
     </>
   );

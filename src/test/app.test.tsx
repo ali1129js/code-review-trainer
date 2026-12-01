@@ -102,7 +102,16 @@ describe("App shell", () => {
     expect(saved.reviews.tiny).toEqual({ decision: "reject", marks: ["change#1"] });
     unmount();
     render(<App />);
-    expect(await screen.findByText("1 review kept for scoring.")).toBeInTheDocument();
+    // After a refresh the session continues at the explain step.
+    expect(await screen.findByRole("heading", { name: "Explain and fix" })).toBeInTheDocument();
+    await user.type(screen.getByLabelText("Why?"), "the type is wrong");
+    await user.click(screen.getByLabelText("Write my own fix"));
+    await user.type(screen.getByLabelText("Your fix"), "use a string");
+    await user.click(screen.getByRole("button", { name: "Score it" }));
+    expect(await screen.findByRole("heading", { name: /of 5 points$/ })).toBeInTheDocument();
+    expect(screen.getByText(/SECRET-SUMMARY/)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Finish session" }));
+    expect(screen.getByText("1 scenario scored.")).toBeInTheDocument();
   });
 
   it("shows an unavailable state for a scenario that no longer loads", async () => {

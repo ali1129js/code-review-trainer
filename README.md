@@ -5,8 +5,8 @@ Each scenario is a small, realistic change. Some contain a planted bug, some are
 never a safe guess. You approve or reject, mark the faulty lines, explain why and pick the fix.
 
 **Status: early.** The app shell, three themes with a motion toggle, tests, CI, a leak guard, the
-scenario format with its loader, the first ten scenarios and the review screen are in place.
-Scoring, the session report and the weak-spot record come next.
+scenario format with its loader, the first ten scenarios, the review screen and scoring are in place. The
+session report and the weak-spot record come next.
 
 ## Review screen
 
@@ -15,6 +15,15 @@ change forms into rows). Each line on the "after" side is a toggle button: click
 and press Space; Arrow Up/Down moves between lines. Then approve or reject. The screen only ever
 receives `toReviewerView(scenario)`, so the answer is not in the page. Decisions and marks are
 saved per scenario in `sessionStorage` (`src/session/session.ts`) for the scoring step.
+
+## Scoring
+
+After the decision you write one sentence on why, then pick a fix from a short list or write your
+own (`src/review/ExplainStep.tsx`). `src/scoring/score.ts` gives up to 6 points: 2 for the right
+decision, 2 for marking every planted fault with no extra lines (1 if partly right), 1 for an
+explanation that shares enough meaningful words with the hints, and 1 for the right fix. Free text
+is matched on words, not exact phrases, so your own wording still counts. Results are kept in the
+session for the report.
 
 ## Stack
 
