@@ -197,3 +197,114 @@ input {
   padding-left: 1.2rem;
   overflow-wrap: anywhere;
 }
+
+.btn {
+  min-height: 2.5rem;
+  padding: 0.35rem 1rem;
+  border: 2px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  cursor: pointer;
+}
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+  font-weight: 700;
+}
+.btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+/* Review diff. Desktop first; at 390 px the code scrolls inside its own box, never the page. */
+.review {
+  min-width: 0;
+}
+.diff-files {
+  display: grid;
+  gap: 1rem;
+}
+.diff-file {
+  margin: 0;
+  min-width: 0;
+  border: 2px solid var(--border);
+  border-radius: 0.6rem;
+  overflow: hidden;
+}
+.diff-path {
+  padding: 0.35rem 0.75rem;
+  border-bottom: 2px solid var(--border);
+  overflow-wrap: anywhere;
+}
+.diff-scroll {
+  overflow-x: auto;
+}
+.diff {
+  border-collapse: collapse;
+  width: 100%;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.875rem;
+}
+.diff td {
+  padding: 0 0.5rem;
+  vertical-align: top;
+}
+.diff .ln {
+  width: 1%;
+  text-align: right;
+  color: var(--text-muted);
+  white-space: nowrap;
+  user-select: none;
+}
+.diff .code {
+  white-space: pre;
+}
+.diff .sign {
+  display: inline-block;
+  width: 1.25ch;
+  color: var(--text-muted);
+}
+/* Tints stay light so code text keeps the theme's full contrast. */
+.row-add {
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+}
+.row-del {
+  background: color-mix(in srgb, var(--danger) 12%, var(--surface));
+}
+.row-add .sign,
+.row-del .sign {
+  color: var(--text);
+  font-weight: 700;
+}
+.line-toggle {
+  min-width: 3.25rem;
+  min-height: 1.75rem;
+  padding: 0 0.35rem;
+  border: 1px dashed var(--border);
+  border-radius: 0.35rem;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  text-align: right;
+}
+.line-toggle[aria-pressed="true"] {
+  border: 2px solid var(--accent2);
+  color: var(--text);
+  font-weight: 700;
+}
+/* Marked lines are shown by shape (outline, ✗) as well as colour. */
+.is-marked .code {
+  box-shadow: inset 4px 0 0 var(--accent2);
+}
+.review-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+.review-actions p {
+  margin: 0;
+  flex-basis: 100%;
+}

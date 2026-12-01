@@ -4,9 +4,17 @@ A desktop-first browser simulator for learning to review AI-written TypeScript a
 Each scenario is a small, realistic change. Some contain a planted bug, some are clean, so "bug" is
 never a safe guess. You approve or reject, mark the faulty lines, explain why and pick the fix.
 
-**Status: early.** The app shell, three themes with a motion toggle, tests, CI, a leak guard and
-the scenario format with its loader are in place. The review screen, scoring and the weak-spot
-record come next.
+**Status: early.** The app shell, three themes with a motion toggle, tests, CI, a leak guard, the
+scenario format with its loader, the first ten scenarios and the review screen are in place.
+Scoring, the session report and the weak-spot record come next.
+
+## Review screen
+
+`src/review/ReviewScreen.tsx` shows a scenario as a diff (`src/review/diffLines.ts` turns both
+change forms into rows). Each line on the "after" side is a toggle button: click it, or Tab to it
+and press Space; Arrow Up/Down moves between lines. Then approve or reject. The screen only ever
+receives `toReviewerView(scenario)`, so the answer is not in the page. Decisions and marks are
+saved per scenario in `sessionStorage` (`src/session/session.ts`) for the scoring step.
 
 ## Stack
 
