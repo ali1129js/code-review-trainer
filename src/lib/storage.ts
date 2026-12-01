@@ -13,6 +13,7 @@ export const motionSchema = z.enum(MOTIONS);
 export const KEYS = {
   theme: "crt.v1.theme",
   motion: "crt.v1.motion",
+  level: "crt.v1.level",
 } as const;
 
 /** Reads and validates a value; anything missing, corrupt or of the wrong shape gives the fallback. */

@@ -360,3 +360,17 @@ fieldset {
   padding: 0.3rem 0.5rem;
   border-bottom: 1px solid var(--border);
 }
+
+.levels {
+  margin: 0 0 0.75rem;
+}
+.hint {
+  margin: 0 0 0.5rem;
+  padding: 0.4rem 0.75rem;
+  border-left: 4px solid var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+}
+.timer {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}

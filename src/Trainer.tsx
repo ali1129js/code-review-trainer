@@ -1,4 +1,6 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useStoredState } from "./hooks/useStoredState";
+import { KEYS } from "./lib/storage";
 import { ExplainStep } from "./review/ExplainStep";
 import { Feedback } from "./review/Feedback";
 import { ReviewScreen } from "./review/ReviewScreen";
@@ -10,6 +12,9 @@ import { SessionReport } from "./report/SessionReport";
 import { fixOptions, scoreScenario, type FixAnswer } from "./scoring/score";
 import type { ScenarioLoadResult } from "./scenarios/loader";
 import { toReviewerView, type Scenario } from "./scenarios/schema";
+import { LevelPicker } from "./session/LevelPicker";
+import { LEVEL_RULES, helpText, levelSchema } from "./session/levels";
+import { Timer } from "./session/Timer";
 import {
   newSession,
   readSession,
@@ -29,6 +34,12 @@ export function Trainer({ loaded }: Props) {
   // Loaded once per visit; the load result decides whether saving is allowed (see record.ts).
   const [loadedRecord] = useState(() => loadRecord());
   const [record, setRecord] = useState(loadedRecord.record);
+  const [level, setLevel] = useStoredState(KEYS.level, levelSchema, "find");
+  // Stable, because the timer's effect depends on it.
+  const expire = useCallback(
+    () => setSession((s) => s && { ...s, index: s.ids.length, timedOut: true }),
+    [],
+  );
   useEffect(() => writeSession(session), [session]);
 
   const byId = useMemo(
@@ -72,7 +83,8 @@ export function Trainer({ loaded }: Props) {
     );
   }
 
-  const start = () => setSession(newSession(pickQueue(loaded.scenarios, record)));
+  const start = () =>
+    setSession(newSession(pickQueue(loaded.scenarios, record), new Date(), level));
 
   if (session === null) {
     return (
@@ -82,6 +94,7 @@ export function Trainer({ loaded }: Props) {
           <p role="status">
             {loaded.scenarios.length} scenario{loaded.scenarios.length === 1 ? "" : "s"} loaded.
           </p>
+          <LevelPicker value={level} onChange={setLevel} />
           <button type="button" className="btn btn-primary" onClick={start}>
             Start a session
           </button>
@@ -96,7 +109,11 @@ export function Trainer({ loaded }: Props) {
   if (session.index >= session.ids.length) {
     return (
       <>
-        <SessionReport report={buildReport(session, byId)} onRestart={start} />
+        <SessionReport
+          report={buildReport(session, byId)}
+          onRestart={() => setSession(null)}
+          extra={interviewNote(session)}
+        />
         <WeakSpots loaded={loadedRecord} record={record} />
         {errors}
       </>
@@ -108,9 +125,19 @@ export function Trainer({ loaded }: Props) {
   const review = session.reviews[id];
   const result = session.results?.[id];
   const last = session.index === session.ids.length - 1;
+  // Rules come from the session, so changing the picker mid-session changes nothing.
+  const rules = LEVEL_RULES[session.level ?? "find"];
+  const finish = (s: Session): Session => ({
+    ...s,
+    index: s.ids.length,
+    ...(s.deadline ? { timedOut: false } : {}),
+  });
 
   // The step is derived from what is saved, so a refresh lands on the same step.
-  const next = () => setSession((s) => s && { ...s, index: s.index + 1 });
+  const next = () =>
+    setSession(
+      (s) => s && (s.index + 1 >= s.ids.length ? finish(s) : { ...s, index: s.index + 1 }),
+    );
   const saveReview = (r: Review) =>
     setSession((s) => s && { ...s, reviews: { ...s.reviews, [id]: r } });
   const saveAnswer = (explanation: string, fix: FixAnswer) => {
@@ -129,6 +156,7 @@ export function Trainer({ loaded }: Props) {
     );
   };
 
+  const hint = scenario ? helpText(session.level ?? "find", scenario) : null;
   let step: ReactNode;
   if (!scenario) {
     step = (
@@ -143,18 +171,33 @@ export function Trainer({ loaded }: Props) {
       </section>
     );
   } else if (!review) {
-    step = <ReviewScreen key={id} scenario={toReviewerView(scenario)} onSubmit={saveReview} />;
+    step = (
+      <ReviewScreen
+        key={id}
+        scenario={toReviewerView(scenario)}
+        help={hint && <p className="hint">{hint}</p>}
+        onSubmit={saveReview}
+      />
+    );
   } else if (!result) {
     step = (
       <ExplainStep
         key={id}
         decision={review.decision}
-        options={fixOptions(scenario)}
+        options={rules.fixPickList ? fixOptions(scenario) : []}
         onSubmit={saveAnswer}
       />
     );
   } else {
-    step = <Feedback scenario={scenario} result={result} reveal onNext={next} last={last} />;
+    step = (
+      <Feedback
+        scenario={scenario}
+        result={result}
+        reveal={rules.revealAfterEach}
+        onNext={next}
+        last={last}
+      />
+    );
   }
 
   return (
@@ -163,16 +206,23 @@ export function Trainer({ loaded }: Props) {
         <p className="small muted" role="status">
           Scenario {session.index + 1} of {session.ids.length}
         </p>
-        <button
-          type="button"
-          className="btn"
-          onClick={() => setSession((s) => s && { ...s, index: s.ids.length })}
-        >
+        <button type="button" className="btn" onClick={() => setSession((s) => s && finish(s))}>
           End session
         </button>
+        {session.deadline && <Timer deadline={session.deadline} onExpire={expire} />}
       </div>
       {step}
       {errors}
     </>
   );
+}
+
+/** The interview line for the report: whether the work was finished in time. */
+function interviewNote(session: Session): string | undefined {
+  if (!session.deadline) return undefined;
+  const left = session.ids.filter((id) => !session.results?.[id]).length;
+  if (session.timedOut) return `Interview: time ran out with ${left} not answered.`;
+  return left === 0
+    ? "Interview: finished in time."
+    : `Interview: ended early, ${left} not answered.`;
 }

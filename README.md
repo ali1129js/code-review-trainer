@@ -6,7 +6,7 @@ never a safe guess. You approve or reject, mark the faulty lines, explain why an
 
 **Status: early.** The app shell, three themes with a motion toggle, tests, CI, a leak guard, the
 scenario format with its loader, the first ten scenarios, the review screen, scoring, the session report and the weak-spot
-record and adaptive picking are in place. Levels and interview mode come next.
+record, adaptive picking, and levels with a timed interview mode are in place.
 
 ## Review screen
 
@@ -46,6 +46,20 @@ Each session has five scenarios, picked by `src/record/pick.ts` from the weak-sp
 categories are picked up to four times as often, scenarios seen in the last day or week count
 less, every category is balanced by how many scenarios it has, and at least one clean scenario is
 always included so guessing "bug" does not pay. With no history you get a balanced mix.
+
+## Levels
+
+Pick a level before a session (`src/session/levels.ts`):
+
+| Level             | Help up front                                          | Fix step         | Answers                               |
+| ----------------- | ------------------------------------------------------ | ---------------- | ------------------------------------- |
+| Read & explain    | category, and whether the change is clean or has a bug | pick from a list | after each scenario                   |
+| Find              | category                                               | pick from a list | after each scenario                   |
+| Fix without hints | none                                                   | write it         | in the report                         |
+| Interview         | none                                                   | write it         | in the report, with a 10 minute timer |
+
+The interview timer is plain text that updates once a second, with no animation. The session
+records whether it finished in time, and the report says so.
 
 ## Stack
 

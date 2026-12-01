@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { fixAnswerSchema, resultSchema } from "../scoring/score";
+import { LEVEL_RULES, levelSchema, type Level } from "./levels";
 
 /**
  * The current session lives in sessionStorage: it survives a refresh (CRT-06 asks for that) but
@@ -30,11 +31,25 @@ export const sessionSchema = z.object({
     .record(z.string(), z.object({ explanation: z.string(), fix: fixAnswerSchema }))
     .optional(),
   results: z.record(z.string(), resultSchema).optional(),
+  /** Added in CRT-09. Sessions saved before it count as "find", the old behaviour. */
+  level: levelSchema.optional(),
+  /** Interview only: when time runs out, and whether it did. */
+  deadline: z.string().optional(),
+  timedOut: z.boolean().optional(),
 });
 export type Session = z.infer<typeof sessionSchema>;
 
-export function newSession(ids: string[], now = new Date()): Session {
-  return { version: 1, startedAt: now.toISOString(), ids, index: 0, reviews: {} };
+export function newSession(ids: string[], now = new Date(), level: Level = "find"): Session {
+  const limit = LEVEL_RULES[level].timeLimit;
+  return {
+    version: 1,
+    startedAt: now.toISOString(),
+    ids,
+    index: 0,
+    reviews: {},
+    level,
+    ...(limit === null ? {} : { deadline: new Date(now.getTime() + limit * 1000).toISOString() }),
+  };
 }
 
 export function readSession(storage: Storage = sessionStorage): Session | null {
