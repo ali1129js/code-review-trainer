@@ -5,8 +5,8 @@ Each scenario is a small, realistic change. Some contain a planted bug, some are
 never a safe guess. You approve or reject, mark the faulty lines, explain why and pick the fix.
 
 **Status: early.** The app shell, three themes with a motion toggle, tests, CI, a leak guard, the
-scenario format with its loader, the first ten scenarios, the review screen, scoring and the session report are in
-place. The weak-spot record comes next.
+scenario format with its loader, the first ten scenarios, the review screen, scoring, the session report and the weak-spot
+record are in place. Adaptive picking and levels come next.
 
 ## Review screen
 
@@ -31,6 +31,14 @@ When a session ends (or you press End session) `src/report/SessionReport.tsx` sh
 summary and then only what needs following up: wrong decisions, missed or extra lines, weak
 explanations and wrong fixes (`src/report/report.ts`). A clean session says so in one line. The
 finished session stays in `sessionStorage`, so the report is still there after a refresh.
+
+## Weak-spot record
+
+`src/record/record.ts` keeps per-category results in `localStorage` under `crt.record`, with a
+version inside. Every read is validated; an older v1 record is migrated to v2 in memory and only
+written back on the next real save. Data that cannot be read is copied to
+`crt.record.backup.<time>` before anything else happens, and if even that copy fails the visit is
+read-only. Saved progress is never silently wiped.
 
 ## Stack
 

@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { ExplainStep } from "./review/ExplainStep";
 import { Feedback } from "./review/Feedback";
 import { ReviewScreen } from "./review/ReviewScreen";
+import { addResult, loadRecord, saveRecord } from "./record/record";
+import { WeakSpots } from "./record/WeakSpots";
 import { buildReport } from "./report/report";
 import { SessionReport } from "./report/SessionReport";
 import { fixOptions, scoreScenario, type FixAnswer } from "./scoring/score";
@@ -23,6 +25,9 @@ interface Props {
 /** Runs one session: a queue of scenario ids, one review each, saved after every step. */
 export function Trainer({ loaded }: Props) {
   const [session, setSession] = useState<Session | null>(() => readSession());
+  // Loaded once per visit; the load result decides whether saving is allowed (see record.ts).
+  const [loadedRecord] = useState(() => loadRecord());
+  const [record, setRecord] = useState(loadedRecord.record);
   useEffect(() => writeSession(session), [session]);
 
   const byId = useMemo(
@@ -80,6 +85,7 @@ export function Trainer({ loaded }: Props) {
             Start a session
           </button>
         </section>
+        <WeakSpots loaded={loadedRecord} record={record} />
         {errors}
       </>
     );
@@ -90,6 +96,7 @@ export function Trainer({ loaded }: Props) {
     return (
       <>
         <SessionReport report={buildReport(session, byId)} onRestart={start} />
+        <WeakSpots loaded={loadedRecord} record={record} />
         {errors}
       </>
     );
@@ -108,6 +115,9 @@ export function Trainer({ loaded }: Props) {
   const saveAnswer = (explanation: string, fix: FixAnswer) => {
     if (!scenario || !review) return;
     const scored = scoreScenario(scenario, review, explanation, fix);
+    const nextRecord = addResult(record, scenario.id, scenario.category, scored);
+    setRecord(nextRecord);
+    saveRecord(loadedRecord, nextRecord);
     setSession(
       (s) =>
         s && {

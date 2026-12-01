@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "categories": {
+    "async": { "right": 1, "wrong": 3 },
+    "state": { "right": 4, "wrong": 0 }
+  }
+}

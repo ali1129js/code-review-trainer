@@ -349,3 +349,14 @@ fieldset {
   margin-bottom: 0.6rem;
   overflow-wrap: anywhere;
 }
+
+.spots {
+  border-collapse: collapse;
+  width: 100%;
+}
+.spots th,
+.spots td {
+  text-align: left;
+  padding: 0.3rem 0.5rem;
+  border-bottom: 1px solid var(--border);
+}
