@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { ExplainStep } from "./review/ExplainStep";
 import { Feedback } from "./review/Feedback";
 import { ReviewScreen } from "./review/ReviewScreen";
+import { pickQueue } from "./record/pick";
 import { addResult, loadRecord, saveRecord } from "./record/record";
 import { WeakSpots } from "./record/WeakSpots";
 import { buildReport } from "./report/report";
@@ -71,7 +72,7 @@ export function Trainer({ loaded }: Props) {
     );
   }
 
-  const start = () => setSession(newSession(loaded.scenarios.map((s) => s.id)));
+  const start = () => setSession(newSession(pickQueue(loaded.scenarios, record)));
 
   if (session === null) {
     return (

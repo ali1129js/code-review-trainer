@@ -6,7 +6,7 @@ never a safe guess. You approve or reject, mark the faulty lines, explain why an
 
 **Status: early.** The app shell, three themes with a motion toggle, tests, CI, a leak guard, the
 scenario format with its loader, the first ten scenarios, the review screen, scoring, the session report and the weak-spot
-record are in place. Adaptive picking and levels come next.
+record and adaptive picking are in place. Levels and interview mode come next.
 
 ## Review screen
 
@@ -39,6 +39,13 @@ version inside. Every read is validated; an older v1 record is migrated to v2 in
 written back on the next real save. Data that cannot be read is copied to
 `crt.record.backup.<time>` before anything else happens, and if even that copy fails the visit is
 read-only. Saved progress is never silently wiped.
+
+## Adaptive picking
+
+Each session has five scenarios, picked by `src/record/pick.ts` from the weak-spot record. Weaker
+categories are picked up to four times as often, scenarios seen in the last day or week count
+less, every category is balanced by how many scenarios it has, and at least one clean scenario is
+always included so guessing "bug" does not pay. With no history you get a balanced mix.
 
 ## Stack
 
