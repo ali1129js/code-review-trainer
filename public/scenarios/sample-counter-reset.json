@@ -1,0 +1,41 @@
+{
+  "formatVersion": 1,
+  "id": "sample-counter-reset",
+  "title": "Sample: reset button for a click counter",
+  "levels": ["junior"],
+  "category": "state",
+  "prompt": {
+    "context": "Sample scenario showing the file format. The change adds a reset button to a fictional counter.",
+    "change": {
+      "kind": "files",
+      "files": [
+        {
+          "path": "src/Counter.tsx",
+          "before": "export function Counter() {\n  const [count, setCount] = useState(0);\n  return <button onClick={() => setCount((c) => c + 1)}>{count}</button>;\n}\n",
+          "after": "export function Counter() {\n  const [count, setCount] = useState(0);\n  const reset = () => {\n    count = 0;\n  };\n  return (\n    <>\n      <button onClick={() => setCount((c) => c + 1)}>{count}</button>\n      <button onClick={reset}>Reset</button>\n    </>\n  );\n}\n"
+        }
+      ]
+    }
+  },
+  "answer": {
+    "review": {
+      "verdict": "faulty",
+      "faults": [
+        {
+          "file": "src/Counter.tsx",
+          "lines": { "start": 3, "end": 5 },
+          "category": "state",
+          "summary": "Assigns to the state variable instead of calling setCount, so nothing re-renders (and a const cannot be reassigned)."
+        }
+      ]
+    },
+    "explanationHints": ["state must change through the setter", "count is a const snapshot"],
+    "fix": {
+      "description": "Call setCount(0) in reset.",
+      "change": {
+        "kind": "diff",
+        "diff": "--- a/src/Counter.tsx\n+++ b/src/Counter.tsx\n@@ -3,3 +3,3 @@\n   const reset = () => {\n-    count = 0;\n+    setCount(0);\n   };\n"
+      }
+    }
+  }
+}

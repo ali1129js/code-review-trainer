@@ -4,13 +4,31 @@ A desktop-first browser simulator for learning to review AI-written TypeScript a
 Each scenario is a small, realistic change. Some contain a planted bug, some are clean, so "bug" is
 never a safe guess. You approve or reject, mark the faulty lines, explain why and pick the fix.
 
-**Status: scaffold.** The app shell, three themes with a motion toggle, tests, CI and a leak guard
-are in place. Scenarios, the review screen, scoring and the weak-spot record come next.
+**Status: early.** The app shell, three themes with a motion toggle, tests, CI, a leak guard and
+the scenario format with its loader are in place. The review screen, scoring and the weak-spot
+record come next.
 
 ## Stack
 
 Vite, React 19, strict TypeScript, Zod, Vitest. No server. Progress is kept in this browser's
 `localStorage` under versioned keys (`crt.v1.*`) and will be migrated, never wiped.
+
+## Scenario files
+
+Scenarios are data, not code. They live in `public/scenarios/` and are fetched at runtime, so
+adding one means adding a JSON file and its name to `public/scenarios/index.json`. No app source
+changes.
+
+- `src/scenarios/schema.ts`: the Zod schema (format version 1). `prompt` holds what the reviewer
+  sees first (context plus the change, as before/after files or a unified diff). `answer` holds
+  the clean or faulty verdict with planted-fault lines, the explanation hints and an optional fix.
+  The review screen only gets `toReviewerView()`, which drops `answer`.
+- `src/scenarios/loader.ts`: reads the index, validates every file, skips broken ones with a
+  `path: message` error and keeps the valid rest. Missing or unknown `formatVersion` and duplicate
+  ids are rejected with a clear message.
+- `src/test/scenarios.test.ts`: valid, broken and version cases.
+
+The two `sample-*` files only show the format; real scenarios are fictional too.
 
 ## Themes and motion
 
