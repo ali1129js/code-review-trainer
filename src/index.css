@@ -138,6 +138,9 @@ input {
 }
 
 .panel {
+  /* Long file paths in feedback and report text must wrap at 390 px, never widen the page. */
+  overflow-wrap: anywhere;
+  min-width: 0;
   background: var(--surface);
   border: 2px solid var(--border);
   border-radius: 0.9rem;
