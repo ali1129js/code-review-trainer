@@ -4,9 +4,29 @@ A desktop-first browser simulator for learning to review AI-written TypeScript a
 Each scenario is a small, realistic change. Some contain a planted bug, some are clean, so "bug" is
 never a safe guess. You approve or reject, mark the faulty lines, explain why and pick the fix.
 
-**Status: early.** The app shell, three themes with a motion toggle, tests, CI, a leak guard, the
-scenario format with its loader, the first ten scenarios, the review screen, scoring, the session report and the weak-spot
-record, adaptive picking, and levels with a timed interview mode are in place.
+**Live:** https://ali1129js.github.io/code-review-trainer/
+
+![Review screen in Khaki: a diff with a marked line and the Read & explain hint](docs/screenshot-khaki.png)
+
+![Feedback in Graphite after scoring a scenario](docs/screenshot-graphite.png)
+
+What is in it: ten scenarios plus two format samples, a review screen with line marking, an
+explanation and fix step, scoring, an exceptions-only session report, a long-term weak-spot record,
+adaptive picking, four levels with a timed interview mode, and browser checks. How it works and
+why is in [LEARN.md](LEARN.md).
+
+## Add a scenario
+
+1. Copy one of the files in `public/scenarios/`, for example `paginate-off-by-one.json`, and give
+   it a new kebab-case `id` and file name.
+2. Fill in `prompt` (what the reviewer sees: context and the change, as before/after files or a
+   unified diff) and `answer` (clean or faulty with the fault's file and after-side lines, the
+   explanation hints, the fix and up to four wrong fixes). Fictional code only.
+3. Add the file name to `public/scenarios/index.json`.
+4. Run `npm test`. `src/test/scenario-set.test.ts` checks the shipped files, and the loader shows
+   any file it skips, with the reason, on the start screen.
+
+No app code changes are needed.
 
 ## Review screen
 
@@ -102,6 +122,11 @@ at 1280 px and 390 px. It fails on any serious or critical axe violation, any ho
 a theme that is not applied, motion that is not static by default, or a motion toggle that Tab
 and Space cannot reach. It also adds a missing file to the index so the "skipped files" area is
 checked. CI does not run it, because CI has no browser; set `CHROME` to point at one locally.
+
+## Deploy
+
+`.github/workflows/pages.yml` runs on every push to `main`: leak guard, typecheck, tests and build,
+then it deploys `dist/` to GitHub Pages. `ci.yml` runs the same checks plus lint on pull requests.
 
 ## Scripts
 
