@@ -1,0 +1,49 @@
+{
+  "formatVersion": 1,
+  "id": "weather-key-in-bundle",
+  "title": "Call the weather API directly",
+  "levels": ["junior", "mid", "senior"],
+  "category": "security",
+  "prompt": {
+    "context": "The app used to call its own /api proxy. This change calls the weather provider directly from the browser to save a hop. (The token in this exercise is an obvious fake.)",
+    "change": {
+      "kind": "files",
+      "files": [
+        {
+          "path": "src/lib/weatherClient.ts",
+          "before": "export async function fetchForecast(city: string): Promise<Forecast> {\n  const res = await fetch(`/api/forecast?city=${encodeURIComponent(city)}`);\n  return forecastSchema.parse(await res.json());\n}\n",
+          "after": "// Example token for this exercise only. It is fake and grants nothing.\nconst WEATHER_API_KEY = \"EXAMPLE_FAKE_TOKEN_do_not_use_abc123\";\n\nexport async function fetchForecast(city: string): Promise<Forecast> {\n  const url = `https://weather.example.com/v1/forecast?city=${encodeURIComponent(city)}&key=${WEATHER_API_KEY}`;\n  const res = await fetch(url);\n  return forecastSchema.parse(await res.json());\n}\n"
+        }
+      ]
+    }
+  },
+  "answer": {
+    "review": {
+      "verdict": "faulty",
+      "faults": [
+        {
+          "file": "src/lib/weatherClient.ts",
+          "lines": {
+            "start": 2,
+            "end": 5
+          },
+          "category": "security",
+          "summary": "An API key in client code ships in the public bundle and in the request URL; anyone can read and reuse it."
+        }
+      ]
+    },
+    "explanationHints": [
+      "the key ships in the client bundle",
+      "secrets belong on a server or proxy",
+      "anyone can read it"
+    ],
+    "fix": {
+      "description": "Keep calling the /api proxy and keep the key in server-side config."
+    },
+    "fixDistractors": [
+      "Move the key into a .env file read by Vite as VITE_WEATHER_API_KEY.",
+      "Base64-encode the key in the source.",
+      "No fix needed; the change is fine."
+    ]
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "formatVersion": 1,
+  "id": "paginate-off-by-one",
+  "title": "Page slice for the shift list",
+  "levels": ["junior", "mid"],
+  "category": "correctness",
+  "prompt": {
+    "context": "Adds a helper that returns the items for one page of the shift list. Pages are 1-based in the UI.",
+    "change": {
+      "kind": "files",
+      "files": [
+        {
+          "path": "src/lib/paginate.ts",
+          "before": "export function pageCount(total: number, pageSize: number): number {\n  return Math.ceil(total / pageSize);\n}\n",
+          "after": "export function pageCount(total: number, pageSize: number): number {\n  return Math.ceil(total / pageSize);\n}\n\n/** Items for a 1-based page number, as shown in the shift list footer. */\nexport function pageItems<T>(items: readonly T[], page: number, pageSize: number): T[] {\n  const start = (page - 1) * pageSize;\n  return items.slice(start, start + pageSize - 1);\n}\n"
+        }
+      ]
+    }
+  },
+  "answer": {
+    "review": {
+      "verdict": "faulty",
+      "faults": [
+        {
+          "file": "src/lib/paginate.ts",
+          "lines": {
+            "start": 8,
+            "end": 8
+          },
+          "category": "correctness",
+          "summary": "slice's end index is exclusive, so start + pageSize - 1 drops the last item of every page."
+        }
+      ]
+    },
+    "explanationHints": ["slice end is exclusive", "each page loses its last item", "off by one"],
+    "fix": {
+      "description": "Use items.slice(start, start + pageSize)."
+    },
+    "fixDistractors": [
+      "Use items.slice(start + 1, start + pageSize).",
+      "Change start to page * pageSize.",
+      "No fix needed; the change is fine."
+    ]
+  }
+}

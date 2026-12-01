@@ -1,0 +1,49 @@
+{
+  "formatVersion": 1,
+  "id": "day-key-utc",
+  "title": "Shorter day key for the diary",
+  "levels": ["mid", "senior"],
+  "category": "correctness",
+  "prompt": {
+    "context": "Replaces the hand-written local date key with a one-liner. The app is used in Berlin (UTC+1, UTC+2 in summer).",
+    "change": {
+      "kind": "files",
+      "files": [
+        {
+          "path": "src/lib/dayKey.ts",
+          "before": "/** Key for the day's entry in the diary, e.g. \"2026-12-01\". */\nexport function dayKey(d: Date): string {\n  const m = String(d.getMonth() + 1).padStart(2, \"0\");\n  const day = String(d.getDate()).padStart(2, \"0\");\n  return `${d.getFullYear()}-${m}-${day}`;\n}\n",
+          "after": "/** Key for the day's entry in the diary, e.g. \"2026-12-01\". */\nexport function dayKey(d: Date): string {\n  // Simpler and already zero-padded.\n  return d.toISOString().slice(0, 10);\n}\n"
+        }
+      ]
+    }
+  },
+  "answer": {
+    "review": {
+      "verdict": "faulty",
+      "faults": [
+        {
+          "file": "src/lib/dayKey.ts",
+          "lines": {
+            "start": 4,
+            "end": 4
+          },
+          "category": "correctness",
+          "summary": "toISOString is in UTC, so between midnight and 01:00 (02:00 in summer) Berlin time the key is still yesterday."
+        }
+      ]
+    },
+    "explanationHints": [
+      "toISOString uses UTC",
+      "after midnight local time the key is yesterday",
+      "timezone"
+    ],
+    "fix": {
+      "description": "Keep the local getFullYear/getMonth/getDate version."
+    },
+    "fixDistractors": [
+      "Use d.toUTCString().slice(0, 10).",
+      "Add one hour to the date before calling toISOString.",
+      "No fix needed; the change is fine."
+    ]
+  }
+}

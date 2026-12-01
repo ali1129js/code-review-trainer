@@ -1,0 +1,49 @@
+{
+  "formatVersion": 1,
+  "id": "import-phone-as-number",
+  "title": "Import phone numbers from CSV",
+  "levels": ["mid", "senior"],
+  "category": "types",
+  "prompt": {
+    "context": "Extends the contact import schema with a phone column. The comment shows the formats found in the files.",
+    "change": {
+      "kind": "files",
+      "files": [
+        {
+          "path": "src/features/contacts/importSchema.ts",
+          "before": "export const importedContactSchema = z.object({\n  name: z.string().min(1),\n  email: z.email(),\n});\n",
+          "after": "export const importedContactSchema = z.object({\n  name: z.string().min(1),\n  email: z.email(),\n  // Phone numbers in the CSV look like \"+49 30 1234 567\" or \"030 1234 567\".\n  phone: z.coerce.number(),\n});\n"
+        }
+      ]
+    }
+  },
+  "answer": {
+    "review": {
+      "verdict": "faulty",
+      "faults": [
+        {
+          "file": "src/features/contacts/importSchema.ts",
+          "lines": {
+            "start": 5,
+            "end": 5
+          },
+          "category": "types",
+          "summary": "Phone numbers are not numbers: spaces and + make coerce produce NaN (rejected), and a leading 0 would be lost."
+        }
+      ]
+    },
+    "explanationHints": [
+      "phone numbers are strings",
+      "leading zero and + are lost",
+      "coerce gives NaN for spaces"
+    ],
+    "fix": {
+      "description": "Use z.string().trim().regex(/^\\+?[0-9 ]+$/) for phone."
+    },
+    "fixDistractors": [
+      "Use z.number().int() without coerce.",
+      "Use z.any() so every row passes.",
+      "No fix needed; the change is fine."
+    ]
+  }
+}

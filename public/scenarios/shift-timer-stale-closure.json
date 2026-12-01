@@ -1,0 +1,49 @@
+{
+  "formatVersion": 1,
+  "id": "shift-timer-stale-closure",
+  "title": "Tick the shift timer every second",
+  "levels": ["mid", "senior"],
+  "category": "state",
+  "prompt": {
+    "context": "Adds a one-second interval so the shift timer counts up while the screen is open.",
+    "change": {
+      "kind": "files",
+      "files": [
+        {
+          "path": "src/components/ShiftTimer.tsx",
+          "before": "export function ShiftTimer() {\n  const [seconds, setSeconds] = useState(0);\n  return <p>{seconds}s on shift</p>;\n}\n",
+          "after": "export function ShiftTimer() {\n  const [seconds, setSeconds] = useState(0);\n\n  useEffect(() => {\n    const id = window.setInterval(() => {\n      setSeconds(seconds + 1);\n    }, 1000);\n    return () => window.clearInterval(id);\n  }, []);\n\n  return <p>{seconds}s on shift</p>;\n}\n"
+        }
+      ]
+    }
+  },
+  "answer": {
+    "review": {
+      "verdict": "faulty",
+      "faults": [
+        {
+          "file": "src/components/ShiftTimer.tsx",
+          "lines": {
+            "start": 6,
+            "end": 6
+          },
+          "category": "state",
+          "summary": "The effect runs once, so the interval callback keeps the first render's seconds (0) and the timer sticks at 1."
+        }
+      ]
+    },
+    "explanationHints": [
+      "stale closure",
+      "seconds is always 0 inside the interval",
+      "use the updater form"
+    ],
+    "fix": {
+      "description": "Use the updater form: setSeconds((s) => s + 1)."
+    },
+    "fixDistractors": [
+      "Add seconds to the dependency array and keep the rest.",
+      "Store seconds in a module-level variable.",
+      "No fix needed; the change is fine."
+    ]
+  }
+}

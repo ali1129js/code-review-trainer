@@ -28,7 +28,12 @@ changes.
   ids are rejected with a clear message.
 - `src/test/scenarios.test.ts`: valid, broken and version cases.
 
-The two `sample-*` files only show the format; real scenarios are fictional too.
+The two `sample-*` files only show the format. The first set (CRT-03) has ten more: eight with a
+planted bug (a Khaki `:root` cascade override, an off-by-one, a missing `await`, a stale
+`useEffect` closure, a leaked key, a test with no assertion, a wrong Zod schema, a UTC date key)
+and two clean ones, so "there is a bug" is never a safe guess. All code is fictional, and the one
+key is an obvious fake. `src/test/scenario-set.test.ts` checks that they load, that the answer
+stays hidden, that fault lines exist, and that secret-like values are fake.
 
 ## Themes and motion
 

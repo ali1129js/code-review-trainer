@@ -1,0 +1,49 @@
+{
+  "formatVersion": 1,
+  "id": "contact-test-no-assertion",
+  "title": "Test for the email error message",
+  "levels": ["mid", "senior"],
+  "category": "testing",
+  "prompt": {
+    "context": "Adds a test that the contact form shows an error when the email is invalid.",
+    "change": {
+      "kind": "files",
+      "files": [
+        {
+          "path": "src/features/contacts/ContactForm.test.tsx",
+          "before": "it(\"shows the form\", () => {\n  render(<ContactForm onSave={vi.fn()} />);\n  expect(screen.getByRole(\"form\")).toBeInTheDocument();\n});\n",
+          "after": "it(\"shows the form\", () => {\n  render(<ContactForm onSave={vi.fn()} />);\n  expect(screen.getByRole(\"form\")).toBeInTheDocument();\n});\n\nit(\"shows an error for an invalid email\", async () => {\n  render(<ContactForm onSave={vi.fn()} />);\n  await userEvent.type(screen.getByLabelText(\"Email\"), \"not-an-email\");\n  await userEvent.click(screen.getByRole(\"button\", { name: \"Save\" }));\n  expect(screen.queryByText(\"Enter a valid email\"));\n});\n"
+        }
+      ]
+    }
+  },
+  "answer": {
+    "review": {
+      "verdict": "faulty",
+      "faults": [
+        {
+          "file": "src/features/contacts/ContactForm.test.tsx",
+          "lines": {
+            "start": 10,
+            "end": 10
+          },
+          "category": "testing",
+          "summary": "expect(...) has no matcher, so nothing is asserted; the test passes even when the error never appears."
+        }
+      ]
+    },
+    "explanationHints": [
+      "expect without a matcher asserts nothing",
+      "the test would pass with no error shown",
+      "use findByText or toBeInTheDocument"
+    ],
+    "fix": {
+      "description": "Assert it: expect(await screen.findByText(\"Enter a valid email\")).toBeInTheDocument()."
+    },
+    "fixDistractors": [
+      "Wrap the test body in act().",
+      "Replace queryByText with getAllByText and keep no matcher.",
+      "No fix needed; the change is fine."
+    ]
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "formatVersion": 1,
+  "id": "khaki-root-cascade",
+  "title": "Default Khaki colours on :root",
+  "levels": ["mid", "senior"],
+  "category": "correctness",
+  "prompt": {
+    "context": "The theme file only had the two dark themes. This change adds Khaki as the default by setting the variables on :root at the end of the file.",
+    "change": {
+      "kind": "files",
+      "files": [
+        {
+          "path": "src/styles/gloss.css",
+          "before": "[data-theme=\"graphite\"] {\n  --bg: #1e2329;\n  --text: #e8ecf1;\n}\n\n[data-theme=\"midnight\"] {\n  --bg: #1b1428;\n  --text: #ede7f6;\n}\n",
+          "after": "[data-theme=\"graphite\"] {\n  --bg: #1e2329;\n  --text: #e8ecf1;\n}\n\n[data-theme=\"midnight\"] {\n  --bg: #1b1428;\n  --text: #ede7f6;\n}\n\n/* Khaki is the default look, so set it on :root. */\n:root {\n  --bg: #d8cdae;\n  --text: #2a2418;\n}\n"
+        }
+      ]
+    }
+  },
+  "answer": {
+    "review": {
+      "verdict": "faulty",
+      "faults": [
+        {
+          "file": "src/styles/gloss.css",
+          "lines": {
+            "start": 12,
+            "end": 14
+          },
+          "category": "correctness",
+          "summary": ":root and [data-theme] have the same specificity (0,1,0), so the later :root block wins and every dark theme renders with Khaki colours."
+        }
+      ]
+    },
+    "explanationHints": [
+      "same specificity as the theme selectors",
+      "the later rule wins the cascade",
+      "dark themes get Khaki colours"
+    ],
+    "fix": {
+      "description": "Move the :root block above the [data-theme] blocks (or scope it as :root:not([data-theme]))."
+    },
+    "fixDistractors": [
+      "Add !important to the dark theme variables.",
+      "Rename the variables to --khaki-bg and --khaki-text.",
+      "No fix needed; the change is fine."
+    ]
+  }
+}

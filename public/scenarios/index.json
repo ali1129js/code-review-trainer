@@ -1,4 +1,17 @@
 {
   "formatVersion": 1,
-  "scenarios": ["sample-counter-reset.json", "sample-label-rename.json"]
+  "scenarios": [
+    "sample-counter-reset.json",
+    "sample-label-rename.json",
+    "khaki-root-cascade.json",
+    "paginate-off-by-one.json",
+    "save-contact-missing-await.json",
+    "shift-timer-stale-closure.json",
+    "weather-key-in-bundle.json",
+    "contact-test-no-assertion.json",
+    "import-phone-as-number.json",
+    "day-key-utc.json",
+    "extract-use-debounced.json",
+    "validated-settings-read.json"
+  ]
 }

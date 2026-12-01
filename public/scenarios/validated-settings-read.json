@@ -1,0 +1,28 @@
+{
+  "formatVersion": 1,
+  "id": "validated-settings-read",
+  "title": "Validate saved settings on read",
+  "levels": ["junior", "mid"],
+  "category": "data-migration",
+  "prompt": {
+    "context": "Reads saved settings through a Zod schema and falls back to defaults if the stored value is missing or broken. The raw value is left in place.",
+    "change": {
+      "kind": "diff",
+      "diff": "--- a/src/lib/settings.ts\n+++ b/src/lib/settings.ts\n@@ -1,3 +1,13 @@\n const KEY = \"app.v2.settings\";\n \n-export const readSettings = (): Settings => JSON.parse(localStorage.getItem(KEY) ?? \"{}\");\n+const settingsSchema = z.object({ weekStartsOn: z.enum([\"mon\", \"sun\"]), compact: z.boolean() });\n+const DEFAULTS: Settings = { weekStartsOn: \"mon\", compact: false };\n+\n+export function readSettings(): Settings {\n+  try {\n+    const parsed = settingsSchema.safeParse(JSON.parse(localStorage.getItem(KEY) ?? \"null\"));\n+    return parsed.success ? parsed.data : DEFAULTS;\n+  } catch {\n+    return DEFAULTS;\n+  }\n+}\n"
+    }
+  },
+  "answer": {
+    "review": {
+      "verdict": "clean"
+    },
+    "explanationHints": [
+      "invalid data falls back to defaults",
+      "the stored value is not deleted",
+      "no bug"
+    ],
+    "fixDistractors": [
+      "Call localStorage.removeItem(KEY) when parsing fails.",
+      "Replace safeParse with parse and let it throw."
+    ]
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "formatVersion": 1,
+  "id": "save-contact-missing-await",
+  "title": "Save a contact and show the status",
+  "levels": ["junior", "mid"],
+  "category": "async",
+  "prompt": {
+    "context": "repo.put returns a Promise<void> that rejects when storage is full. The hook should show \"saved\" only after the write worked and \"error\" otherwise.",
+    "change": {
+      "kind": "files",
+      "files": [
+        {
+          "path": "src/features/contacts/useSaveContact.ts",
+          "before": "export function useSaveContact(repo: ContactRepo) {\n  const [status, setStatus] = useState<\"idle\" | \"saved\" | \"error\">(\"idle\");\n  return { status };\n}\n",
+          "after": "export function useSaveContact(repo: ContactRepo) {\n  const [status, setStatus] = useState<\"idle\" | \"saved\" | \"error\">(\"idle\");\n\n  async function save(contact: Contact): Promise<void> {\n    try {\n      repo.put(contact);\n      setStatus(\"saved\");\n    } catch {\n      setStatus(\"error\");\n    }\n  }\n\n  return { status, save };\n}\n"
+        }
+      ]
+    }
+  },
+  "answer": {
+    "review": {
+      "verdict": "faulty",
+      "faults": [
+        {
+          "file": "src/features/contacts/useSaveContact.ts",
+          "lines": {
+            "start": 6,
+            "end": 6
+          },
+          "category": "async",
+          "summary": "repo.put is not awaited, so the status says saved before the write finishes and a rejected write never reaches the catch block."
+        }
+      ]
+    },
+    "explanationHints": [
+      "the promise is not awaited",
+      "the rejection skips the catch",
+      "saved shows before the write finished"
+    ],
+    "fix": {
+      "description": "await repo.put(contact) before setStatus(\"saved\")."
+    },
+    "fixDistractors": [
+      "Wrap setStatus in setTimeout.",
+      "Add .catch(() => undefined) to repo.put(contact).",
+      "No fix needed; the change is fine."
+    ]
+  }
+}

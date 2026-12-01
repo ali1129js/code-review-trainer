@@ -90,6 +90,11 @@ export const scenarioSchema = z.strictObject({
     /** Points a good explanation should hit; scoring (CRT-05) matches against these. */
     explanationHints: z.array(nonEmpty).min(1),
     fix: fixSchema.optional(),
+    /**
+     * Plausible but wrong fixes for the "pick a fix" step (CRT-05). Optional and additive, so
+     * version 1 files without it stay valid.
+     */
+    fixDistractors: z.array(nonEmpty).max(4).optional(),
   }),
 });
 
