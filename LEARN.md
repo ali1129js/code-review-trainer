@@ -109,6 +109,6 @@ still load. Adding a scenario is a data change, not a code change; see the READM
 
 - Unit and component tests: `npm test` (Vitest, Testing Library).
 - Browser checks: `npm run e2e` (`scripts/e2e.mjs`): axe, overflow at 1280 and 390 px, keyboard
-  reach of the motion toggle, in all three themes. Local only, because CI has no browser.
+  reach of the motion toggle, in all three themes. It also runs in CI, as its own job, because GitHub's Ubuntu runners already have Chrome (CRT-12).
 - Leak guard: `npm run guard`. Fictional code only, no private terms, no real secrets. The one key
   in the scenarios is an obvious fake, and a test checks that.

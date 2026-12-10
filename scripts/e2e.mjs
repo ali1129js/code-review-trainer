@@ -1,5 +1,5 @@
 // Browser e2e: axe, horizontal overflow and keyboard checks for all three themes at 1280 and 390 px.
-// Not part of CI (CI has no browser). Run locally with:  npm run e2e
+// Runs in CI as the `e2e` job in .github/workflows/ci.yml (the runner's Chrome), and locally with:  npm run e2e
 // It builds, serves dist/ with `vite preview`, and drives Chrome (CHROME, default
 // /usr/bin/google-chrome). Screenshots go to OUT (default /workspace/projects/crt-shots).
 import { spawn } from "node:child_process";

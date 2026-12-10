@@ -121,7 +121,7 @@ through the whole loop (start, review, explain, feedback, report) in Khaki, Grap
 at 1280 px and 390 px. It fails on any serious or critical axe violation, any horizontal overflow,
 a theme that is not applied, motion that is not static by default, or a motion toggle that Tab
 and Space cannot reach. It also adds a missing file to the index so the "skipped files" area is
-checked. CI does not run it, because CI has no browser; set `CHROME` to point at one locally.
+checked. CI runs it as the separate `e2e` job, using the Google Chrome already on GitHub's Ubuntu runners; set `CHROME` to point at a browser locally.
 
 ## Deploy
 
@@ -138,7 +138,7 @@ npm run lint
 npm test
 npm run build
 npm run guard       # leak guard: no private terms, no logos, no secrets
-npm run e2e         # browser checks (needs Chrome; not run in CI)
+npm run e2e         # browser checks (needs Chrome; runs in CI as the e2e job)
 ```
 
 All code shown in scenarios is fictional.
