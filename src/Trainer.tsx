@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useStepFocus } from "./hooks/useStepFocus";
 import { useStoredState } from "./hooks/useStoredState";
 import { KEYS } from "./lib/storage";
 import { ExplainStep } from "./review/ExplainStep";
@@ -41,6 +42,7 @@ export function Trainer({ loaded }: Props) {
     [],
   );
   useEffect(() => writeSession(session), [session]);
+  const stepRef = useStepFocus(stepKey(session));
 
   const byId = useMemo(
     () => new Map((loaded?.scenarios ?? []).map((s) => [s.id, s] as const)),
@@ -89,16 +91,18 @@ export function Trainer({ loaded }: Props) {
   if (session === null) {
     return (
       <>
-        <section className="panel">
-          <h2 className="panel-title">Ready to review</h2>
-          <p role="status">
-            {loaded.scenarios.length} scenario{loaded.scenarios.length === 1 ? "" : "s"} loaded.
-          </p>
-          <LevelPicker value={level} onChange={setLevel} />
-          <button type="button" className="btn btn-primary" onClick={start}>
-            Start a session
-          </button>
-        </section>
+        <div ref={stepRef} className="step">
+          <section className="panel">
+            <h2 className="panel-title">Ready to review</h2>
+            <p role="status">
+              {loaded.scenarios.length} scenario{loaded.scenarios.length === 1 ? "" : "s"} loaded.
+            </p>
+            <LevelPicker value={level} onChange={setLevel} />
+            <button type="button" className="btn btn-primary" onClick={start}>
+              Start a session
+            </button>
+          </section>
+        </div>
         <WeakSpots loaded={loadedRecord} record={record} />
         {errors}
       </>
@@ -109,11 +113,13 @@ export function Trainer({ loaded }: Props) {
   if (session.index >= session.ids.length) {
     return (
       <>
-        <SessionReport
-          report={buildReport(session, byId)}
-          onRestart={() => setSession(null)}
-          extra={interviewNote(session)}
-        />
+        <div ref={stepRef} className="step">
+          <SessionReport
+            report={buildReport(session, byId)}
+            onRestart={() => setSession(null)}
+            extra={interviewNote(session)}
+          />
+        </div>
         <WeakSpots loaded={loadedRecord} record={record} />
         {errors}
       </>
@@ -211,10 +217,21 @@ export function Trainer({ loaded }: Props) {
         </button>
         {session.deadline && <Timer deadline={session.deadline} onExpire={expire} />}
       </div>
-      {step}
+      <div ref={stepRef} className="step">
+        {step}
+      </div>
       {errors}
     </>
   );
+}
+
+/** Identifies the visible step, so focus moves only when the step really changes. */
+function stepKey(session: Session | null): string {
+  if (session === null) return "start";
+  if (session.index >= session.ids.length) return "report";
+  const id = session.ids[session.index] ?? "";
+  if (!session.reviews[id]) return `${id}:review`;
+  return session.results?.[id] ? `${id}:feedback` : `${id}:explain`;
 }
 
 /** The interview line for the report: whether the work was finished in time. */

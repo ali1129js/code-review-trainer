@@ -377,3 +377,8 @@ fieldset {
   margin: 0;
   font-variant-numeric: tabular-nums;
 }
+
+/* Wrapper that only carries the focus target; it must not affect layout. */
+.step {
+  display: contents;
+}
