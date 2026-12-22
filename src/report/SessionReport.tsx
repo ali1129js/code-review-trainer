@@ -41,9 +41,14 @@ export function SessionReport({ report, onRestart, extra }: Props) {
           </ul>
         </>
       )}
-      <button type="button" className="btn btn-primary" onClick={onRestart}>
-        Start a new session
-      </button>
+      <div className="row no-print">
+        <button type="button" className="btn btn-primary" onClick={onRestart}>
+          Start a new session
+        </button>
+        <button type="button" className="btn" onClick={() => window.print()}>
+          Print
+        </button>
+      </div>
     </section>
   );
 }

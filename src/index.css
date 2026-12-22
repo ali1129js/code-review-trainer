@@ -382,3 +382,31 @@ fieldset {
 .step {
   display: contents;
 }
+
+@media print {
+  .skip-link,
+  .app-header .controls,
+  .app-footer,
+  .levels,
+  .timer,
+  .no-print {
+    display: none !important;
+  }
+
+  body,
+  .app {
+    background: #fff !important;
+    color: #000 !important;
+  }
+
+  .panel {
+    background: #fff !important;
+    color: #000 !important;
+    box-shadow: none !important;
+    border: 1px solid #ccc !important;
+  }
+
+  .report-list > li {
+    break-inside: avoid;
+  }
+}
