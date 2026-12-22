@@ -3,6 +3,7 @@ import { useStepFocus } from "./hooks/useStepFocus";
 import { useStoredState } from "./hooks/useStoredState";
 import { resolveTrainerShortcut } from "./lib/shortcuts";
 import { KEYS } from "./lib/storage";
+import { modeForLevel, resolveLevelFromUrl, syncUrlState } from "./lib/urlState";
 import { ExplainStep } from "./review/ExplainStep";
 import { Feedback } from "./review/Feedback";
 import { ReviewScreen } from "./review/ReviewScreen";
@@ -36,7 +37,18 @@ export function Trainer({ loaded }: Props) {
   // Loaded once per visit; the load result decides whether saving is allowed (see record.ts).
   const [loadedRecord] = useState(() => loadRecord());
   const [record, setRecord] = useState(loadedRecord.record);
-  const [level, setLevel] = useStoredState(KEYS.level, levelSchema, "find");
+  const [initialUrlLevel] = useState(() =>
+    typeof window === "undefined" ? null : resolveLevelFromUrl(window.location.search),
+  );
+  const [level, setLevel] = useStoredState(KEYS.level, levelSchema, initialUrlLevel ?? "find");
+  useEffect(() => {
+    if (initialUrlLevel) {
+      setLevel(initialUrlLevel);
+    }
+  }, [initialUrlLevel, setLevel]);
+  useEffect(() => {
+    syncUrlState({ level, mode: modeForLevel(level) });
+  }, [level]);
   // Stable, because the timer's effect depends on it.
   const expire = useCallback(
     () => setSession((s) => s && { ...s, index: s.ids.length, timedOut: true }),

@@ -3,6 +3,7 @@ import { afterEach } from "vitest";
 import { cleanup } from "@testing-library/react";
 
 afterEach(() => {
+  window.history.replaceState(null, "", "/");
   cleanup();
   localStorage.clear();
   document.documentElement.removeAttribute("data-theme");
