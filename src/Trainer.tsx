@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useStepFocus } from "./hooks/useStepFocus";
 import { useStoredState } from "./hooks/useStoredState";
+import { resolveTrainerShortcut } from "./lib/shortcuts";
 import { KEYS } from "./lib/storage";
 import { ExplainStep } from "./review/ExplainStep";
 import { Feedback } from "./review/Feedback";
@@ -43,6 +44,33 @@ export function Trainer({ loaded }: Props) {
   );
   useEffect(() => writeSession(session), [session]);
   const stepRef = useStepFocus(stepKey(session));
+  const currentId =
+    session && session.index < session.ids.length ? session.ids[session.index] : undefined;
+  const canAdvanceWithKey = Boolean(
+    session && currentId && session.reviews[currentId] && session.results?.[currentId],
+  );
+  useEffect(() => {
+    if (!canAdvanceWithKey) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      const dialogOpen = document.querySelector('[role="dialog"]') !== null;
+      const action = resolveTrainerShortcut(event, {
+        helpOpen: dialogOpen,
+        canNext: canAdvanceWithKey,
+      });
+      if (action === "next") {
+        event.preventDefault();
+        setSession(
+          (s) =>
+            s &&
+            (s.index + 1 >= s.ids.length
+              ? { ...s, index: s.ids.length }
+              : { ...s, index: s.index + 1 }),
+        );
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [canAdvanceWithKey]);
 
   const byId = useMemo(
     () => new Map((loaded?.scenarios ?? []).map((s) => [s.id, s] as const)),
