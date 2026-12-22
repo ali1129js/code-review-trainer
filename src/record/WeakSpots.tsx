@@ -1,5 +1,6 @@
 import { useRef, useState, type ChangeEvent } from "react";
 import { downloadRecordBackup, importRecordBackup, readFileText } from "./backup";
+import { downloadWeakSpotsCsv } from "./weakSpotsCsv";
 import type { LoadedRecord, WeakSpotRecord } from "./record";
 import { weakSpots } from "./record";
 
@@ -18,6 +19,11 @@ export function WeakSpots({ loaded, record, onImport }: Props) {
   function handleExport() {
     downloadRecordBackup(record);
     setNotice({ kind: "status", text: "Weak-spot record backup downloaded." });
+  }
+
+  function handleExportCsv() {
+    downloadWeakSpotsCsv(record);
+    setNotice({ kind: "status", text: "Weak-spot CSV downloaded." });
   }
 
   function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
@@ -53,6 +59,9 @@ export function WeakSpots({ loaded, record, onImport }: Props) {
         <div className="actions">
           <button type="button" className="btn" onClick={handleExport}>
             Export JSON
+          </button>
+          <button type="button" className="btn" onClick={handleExportCsv}>
+            Export CSV
           </button>
           <button type="button" className="btn" onClick={() => fileInputRef.current?.click()}>
             Import JSON
