@@ -1,4 +1,6 @@
+import { useState } from "react";
 import type { Report } from "./report";
+import { formatReportMarkdown } from "./reportMarkdown";
 
 interface Props {
   report: Report;
@@ -9,6 +11,17 @@ interface Props {
 
 export function SessionReport({ report, onRestart, extra }: Props) {
   const { scored, unanswered, points, max, rightDecisions, items } = report;
+  const [copyStatus, setCopyStatus] = useState("");
+
+  async function handleCopyMarkdown() {
+    try {
+      await navigator.clipboard.writeText(formatReportMarkdown(report, extra));
+      setCopyStatus("Copied as Markdown");
+    } catch {
+      setCopyStatus("Could not copy report");
+    }
+  }
+
   return (
     <section className="panel" aria-labelledby="report-title">
       <h2 id="report-title" className="panel-title">
@@ -45,9 +58,15 @@ export function SessionReport({ report, onRestart, extra }: Props) {
         <button type="button" className="btn btn-primary" onClick={onRestart}>
           Start a new session
         </button>
+        <button type="button" className="btn" onClick={() => void handleCopyMarkdown()}>
+          Copy as Markdown
+        </button>
         <button type="button" className="btn" onClick={() => window.print()}>
           Print
         </button>
+        <span role="status" aria-live="polite" className="muted small">
+          {copyStatus}
+        </span>
       </div>
     </section>
   );
