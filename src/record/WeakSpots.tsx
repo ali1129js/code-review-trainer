@@ -1,19 +1,77 @@
+import { useRef, useState, type ChangeEvent } from "react";
+import { downloadRecordBackup, importRecordBackup, readFileText } from "./backup";
 import type { LoadedRecord, WeakSpotRecord } from "./record";
 import { weakSpots } from "./record";
 
 interface Props {
   loaded: LoadedRecord;
   record: WeakSpotRecord;
+  onImport?: (record: WeakSpotRecord) => void;
 }
 
-/** Long-term view on the start screen: categories, weakest first, plus any recovery notice. */
-export function WeakSpots({ loaded, record }: Props) {
+/** Long-term view on the start screen: categories, weakest first, plus backup controls. */
+export function WeakSpots({ loaded, record, onImport }: Props) {
   const spots = weakSpots(record);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [notice, setNotice] = useState<{ kind: "status" | "alert"; text: string } | null>(null);
+
+  function handleExport() {
+    downloadRecordBackup(record);
+    setNotice({ kind: "status", text: "Weak-spot record backup downloaded." });
+  }
+
+  function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    void readFileText(file)
+      .then((raw) => {
+        const outcome = importRecordBackup(loaded, raw);
+        if (!outcome.ok) {
+          setNotice({ kind: "alert", text: outcome.error });
+          return;
+        }
+        onImport?.(outcome.record);
+        setNotice({
+          kind: "status",
+          text: outcome.backupKey
+            ? `Backup imported. Previous record was backed up under ${outcome.backupKey}.`
+            : "Backup imported.",
+        });
+      })
+      .catch(() => {
+        setNotice({ kind: "alert", text: "Could not read the selected file." });
+      });
+  }
+
   return (
     <section className="panel" aria-labelledby="ws-title">
-      <h2 id="ws-title" className="panel-title">
-        Weak spots
-      </h2>
+      <div className="panel-head">
+        <h2 id="ws-title" className="panel-title">
+          Weak spots
+        </h2>
+        <div className="actions">
+          <button type="button" className="btn" onClick={handleExport}>
+            Export JSON
+          </button>
+          <button type="button" className="btn" onClick={() => fileInputRef.current?.click()}>
+            Import JSON
+          </button>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="application/json,.json"
+            aria-label="Import weak-spot backup JSON"
+            style={{ display: "none" }}
+            onChange={handleFileChange}
+          />
+        </div>
+      </div>
+      {notice && (
+        <p role={notice.kind === "alert" ? "alert" : "status"} className="small">
+          {notice.text}
+        </p>
+      )}
       {loaded.status === "recovered" && (
         <p role="alert">
           Your saved record could not be read. A copy was kept under <code>{loaded.backupKey}</code>{" "}

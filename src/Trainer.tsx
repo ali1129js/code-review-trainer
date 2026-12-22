@@ -103,7 +103,7 @@ export function Trainer({ loaded }: Props) {
             </button>
           </section>
         </div>
-        <WeakSpots loaded={loadedRecord} record={record} />
+        <WeakSpots loaded={loadedRecord} record={record} onImport={setRecord} />
         {errors}
       </>
     );
@@ -120,7 +120,7 @@ export function Trainer({ loaded }: Props) {
             extra={interviewNote(session)}
           />
         </div>
-        <WeakSpots loaded={loadedRecord} record={record} />
+        <WeakSpots loaded={loadedRecord} record={record} onImport={setRecord} />
         {errors}
       </>
     );
