@@ -2,6 +2,7 @@ import { useRef, useState, type ChangeEvent } from "react";
 import { downloadRecordBackup, importRecordBackup, readFileText } from "./backup";
 import { downloadWeakSpotsCsv } from "./weakSpotsCsv";
 import type { LoadedRecord, WeakSpotRecord } from "./record";
+import { computeRecordStats } from "../lib/recordStats";
 import { weakSpots } from "./record";
 
 interface Props {
@@ -13,6 +14,7 @@ interface Props {
 /** Long-term view on the start screen: categories, weakest first, plus backup controls. */
 export function WeakSpots({ loaded, record, onImport }: Props) {
   const spots = weakSpots(record);
+  const stats = computeRecordStats(record);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [notice, setNotice] = useState<{ kind: "status" | "alert"; text: string } | null>(null);
 
@@ -96,26 +98,48 @@ export function WeakSpots({ loaded, record, onImport }: Props) {
       {spots.length === 0 ? (
         <p className="muted">No history yet. Finish a few scenarios to see your weak spots.</p>
       ) : (
-        <table className="spots">
-          <thead>
-            <tr>
-              <th scope="col">Category</th>
-              <th scope="col">Answered well</th>
-              <th scope="col">Points</th>
-            </tr>
-          </thead>
-          <tbody>
-            {spots.map(({ category, stat }) => (
-              <tr key={category}>
-                <th scope="row">{category}</th>
-                <td>
-                  {stat.correct} of {stat.attempts}
-                </td>
-                <td>{Math.round((stat.points / (stat.max || 1)) * 100)}%</td>
+        <>
+          <dl className="record-stats" aria-label="Weak-spot summary">
+            <div className="record-stat">
+              <dt>Total reviews</dt>
+              <dd>{stats.totalReviews}</dd>
+            </div>
+            <div className="record-stat">
+              <dt>Overall accuracy</dt>
+              <dd>{stats.overallAccuracy}%</dd>
+            </div>
+            {stats.weakestCategory && (
+              <div className="record-stat">
+                <dt>Weakest category</dt>
+                <dd>
+                  {stats.weakestCategory.category} ({stats.weakestCategory.accuracy}%)
+                </dd>
+              </div>
+            )}
+          </dl>
+          <table className="spots">
+            <thead>
+              <tr>
+                <th scope="col">Category</th>
+                <th scope="col">Answered well</th>
+                <th scope="col">Accuracy</th>
+                <th scope="col">Points</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {spots.map(({ category, stat }) => (
+                <tr key={category}>
+                  <th scope="row">{category}</th>
+                  <td>
+                    {stat.correct} of {stat.attempts}
+                  </td>
+                  <td>{Math.round((stat.correct / stat.attempts) * 100)}%</td>
+                  <td>{Math.round((stat.points / (stat.max || 1)) * 100)}%</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </>
       )}
     </section>
   );
