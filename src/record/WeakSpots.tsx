@@ -1,7 +1,7 @@
 import { useRef, useState, type ChangeEvent } from "react";
 import { downloadRecordBackup, importRecordBackup, readFileText } from "./backup";
 import { downloadWeakSpotsCsv } from "./weakSpotsCsv";
-import { copyWeakSpotsMarkdown } from "./weakSpotsMarkdown";
+import { copyWeakSpotsMarkdown, downloadWeakSpotsMarkdown } from "./weakSpotsMarkdown";
 import { recentReviews, reviewDay, type LoadedRecord, type WeakSpotRecord } from "./record";
 import { computeRecordStats } from "../lib/recordStats";
 import { weakSpots } from "./record";
@@ -39,6 +39,11 @@ export function WeakSpots({ loaded, record, onImport, scenarioTitles }: Props) {
         ? { kind: "status", text: "Weak spots copied as Markdown." }
         : { kind: "alert", text: "Could not copy weak spots. Use Export CSV instead." },
     );
+  }
+
+  function handleDownloadMarkdown() {
+    downloadWeakSpotsMarkdown(record);
+    setNotice({ kind: "status", text: "Downloaded as Markdown" });
   }
 
   function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
@@ -80,6 +85,14 @@ export function WeakSpots({ loaded, record, onImport, scenarioTitles }: Props) {
           </button>
           <button type="button" className="btn" onClick={() => void handleCopyMarkdown()}>
             Copy as Markdown
+          </button>
+          <button
+            type="button"
+            className="btn"
+            onClick={handleDownloadMarkdown}
+            disabled={spots.length === 0}
+          >
+            Download .md
           </button>
           <button type="button" className="btn" onClick={() => fileInputRef.current?.click()}>
             Import JSON
