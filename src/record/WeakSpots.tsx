@@ -2,7 +2,7 @@ import { useRef, useState, type ChangeEvent } from "react";
 import { downloadRecordBackup, importRecordBackup, readFileText } from "./backup";
 import { downloadWeakSpotsCsv } from "./weakSpotsCsv";
 import { copyWeakSpotsMarkdown } from "./weakSpotsMarkdown";
-import type { LoadedRecord, WeakSpotRecord } from "./record";
+import { recentReviews, reviewDay, type LoadedRecord, type WeakSpotRecord } from "./record";
 import { computeRecordStats } from "../lib/recordStats";
 import { weakSpots } from "./record";
 
@@ -10,11 +10,14 @@ interface Props {
   loaded: LoadedRecord;
   record: WeakSpotRecord;
   onImport?: (record: WeakSpotRecord) => void;
+  /** Scenario id to title, for the recent reviews list (CRT-24). Unknown ids show the id. */
+  scenarioTitles?: ReadonlyMap<string, string>;
 }
 
 /** Long-term view on the start screen: categories, weakest first, plus backup controls. */
-export function WeakSpots({ loaded, record, onImport }: Props) {
+export function WeakSpots({ loaded, record, onImport, scenarioTitles }: Props) {
   const spots = weakSpots(record);
+  const recent = recentReviews(record);
   const stats = computeRecordStats(record);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [notice, setNotice] = useState<{ kind: "status" | "alert"; text: string } | null>(null);
@@ -153,6 +156,23 @@ export function WeakSpots({ loaded, record, onImport }: Props) {
             </tbody>
           </table>
         </>
+      )}
+      {recent.length > 0 && (
+        <section className="recent-reviews" aria-labelledby="recent-reviews-title">
+          <h3 id="recent-reviews-title" className="recent-reviews-title">
+            Recent reviews
+          </h3>
+          <ol className="report-list recent-reviews-list">
+            {recent.map((entry, index) => (
+              <li key={index}>
+                <strong>{scenarioTitles?.get(entry.id) ?? entry.id}</strong>{" "}
+                <span className="muted small">({entry.category})</span>{" "}
+                <time dateTime={entry.at}>{reviewDay(entry.at)}</time>{" "}
+                <span>{entry.ok ? "Answered well" : "Needs practice"}</span>
+              </li>
+            ))}
+          </ol>
+        </section>
       )}
     </section>
   );

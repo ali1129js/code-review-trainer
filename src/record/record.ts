@@ -151,3 +151,25 @@ export function weakSpots(record: WeakSpotRecord): { category: Category; stat: C
     .map(([c, s]) => ({ category: c, stat: s }))
     .sort((a, b) => a.stat.points / (a.stat.max || 1) - b.stat.points / (b.stat.max || 1));
 }
+export interface RecentReview {
+  id: string;
+  category: Category;
+  /** ISO timestamp of the attempt. */
+  at: string;
+  ok: boolean;
+}
+
+/**
+ * The latest history entries, newest first (CRT-24). Pure and non-mutating, so it is easy to test.
+ * A limit of 0 or less returns an empty list.
+ */
+export function recentReviews(record: WeakSpotRecord, limit = 10): RecentReview[] {
+  if (limit <= 0) return [];
+  return record.history.slice(-limit).reverse();
+}
+
+/** Calendar day of an ISO timestamp (YYYY-MM-DD); the raw text if it cannot be parsed. */
+export function reviewDay(at: string): string {
+  const d = new Date(at);
+  return Number.isNaN(d.getTime()) ? at : d.toISOString().slice(0, 10);
+}

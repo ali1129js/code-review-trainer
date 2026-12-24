@@ -88,6 +88,10 @@ export function Trainer({ loaded }: Props) {
     () => new Map((loaded?.scenarios ?? []).map((s) => [s.id, s] as const)),
     [loaded],
   );
+  const scenarioTitles = useMemo(
+    () => new Map([...byId].map(([id, scenario]) => [id, scenario.title] as const)),
+    [byId],
+  );
 
   if (loaded === null) {
     return (
@@ -143,7 +147,12 @@ export function Trainer({ loaded }: Props) {
             </button>
           </section>
         </div>
-        <WeakSpots loaded={loadedRecord} record={record} onImport={setRecord} />
+        <WeakSpots
+          loaded={loadedRecord}
+          record={record}
+          onImport={setRecord}
+          scenarioTitles={scenarioTitles}
+        />
         {errors}
       </>
     );
@@ -160,7 +169,12 @@ export function Trainer({ loaded }: Props) {
             extra={interviewNote(session)}
           />
         </div>
-        <WeakSpots loaded={loadedRecord} record={record} onImport={setRecord} />
+        <WeakSpots
+          loaded={loadedRecord}
+          record={record}
+          onImport={setRecord}
+          scenarioTitles={scenarioTitles}
+        />
         {errors}
       </>
     );
