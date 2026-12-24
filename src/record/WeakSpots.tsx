@@ -1,7 +1,8 @@
-import { useRef, useState, type ChangeEvent } from "react";
+import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { downloadRecordBackup, importRecordBackup, readFileText } from "./backup";
 import { downloadWeakSpotsCsv } from "./weakSpotsCsv";
 import { copyWeakSpotsMarkdown, downloadWeakSpotsMarkdown } from "./weakSpotsMarkdown";
+import { copyRecentReviewsText, recentReviewsToMarkdown } from "./recentReviewsMarkdown";
 import {
   onlyNeedsPractice,
   recentReviews,
@@ -31,6 +32,43 @@ export function WeakSpots({ loaded, record, onImport, scenarioTitles }: Props) {
   const stats = computeRecordStats(record);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [notice, setNotice] = useState<{ kind: "status" | "alert"; text: string } | null>(null);
+  // CRT-28: "Copied" label on the Recent reviews copy button, for 2 seconds.
+  const [recentCopied, setRecentCopied] = useState(false);
+  const recentCopiedTimer = useRef<number | null>(null);
+
+  useEffect(
+    () => () => {
+      if (recentCopiedTimer.current !== null) window.clearTimeout(recentCopiedTimer.current);
+    },
+    [],
+  );
+
+  // CRT-28: copies only the entries currently shown, so the "Only needs practice" filter applies.
+  async function handleCopyRecent() {
+    const markdown = recentReviewsToMarkdown(
+      shownRecent.map((entry) => ({
+        ...entry,
+        title: scenarioTitles?.get(entry.id) ?? entry.id,
+      })),
+    );
+    const ok = await copyRecentReviewsText(markdown);
+    if (recentCopiedTimer.current !== null) {
+      window.clearTimeout(recentCopiedTimer.current);
+      recentCopiedTimer.current = null;
+    }
+    setRecentCopied(ok);
+    if (ok) {
+      recentCopiedTimer.current = window.setTimeout(() => {
+        recentCopiedTimer.current = null;
+        setRecentCopied(false);
+      }, 2000);
+    }
+    setNotice(
+      ok
+        ? { kind: "status", text: "Recent reviews copied as Markdown." }
+        : { kind: "alert", text: "Could not copy recent reviews." },
+    );
+  }
 
   function handleExport() {
     downloadRecordBackup(record);
@@ -182,9 +220,14 @@ export function WeakSpots({ loaded, record, onImport, scenarioTitles }: Props) {
       )}
       {recent.length > 0 && (
         <section className="recent-reviews" aria-labelledby="recent-reviews-title">
-          <h3 id="recent-reviews-title" className="recent-reviews-title">
-            Recent reviews
-          </h3>
+          <div className="recent-reviews-head">
+            <h3 id="recent-reviews-title" className="recent-reviews-title">
+              Recent reviews
+            </h3>
+            <button type="button" className="btn btn-small" onClick={() => void handleCopyRecent()}>
+              {recentCopied ? "Copied" : "Copy recent as Markdown"}
+            </button>
+          </div>
           {recentNeedsPractice.length > 0 ? (
             <label className="recent-reviews-filter">
               <input

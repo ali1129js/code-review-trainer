@@ -444,6 +444,20 @@ fieldset {
   margin: 0 0 0.5rem;
   font-size: 1rem;
 }
+.recent-reviews-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin-bottom: 0.5rem;
+}
+.recent-reviews-head .recent-reviews-title {
+  margin: 0;
+}
+.recent-reviews-head .btn {
+  font-size: 0.85rem;
+  padding: 0.2rem 0.6rem;
+}
 .recent-reviews-list {
   margin: 0;
   padding-left: 1.5rem;
