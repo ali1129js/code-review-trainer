@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import type { Report } from "../report/report";
-import { formatReportMarkdown } from "../report/reportMarkdown";
+import { formatReportMarkdown, reportMarkdownFilename } from "../report/reportMarkdown";
 import { SessionReport } from "../report/SessionReport";
 
 const sampleReport: Report = {
@@ -70,5 +70,50 @@ describe("reportMarkdown (CRT-19)", () => {
     });
     expect(writeText.mock.calls[0]?.[0]).toContain("| Points | 7 / 10 |");
     expect(screen.getByText("Copied as Markdown")).toBeInTheDocument();
+  });
+});
+
+describe("reportMarkdown download (CRT-25)", () => {
+  function mockDownload() {
+    const createObjectURL = vi.fn().mockReturnValue("blob:mock-report-md");
+    const revokeObjectURL = vi.fn();
+    Object.defineProperty(URL, "createObjectURL", { value: createObjectURL, configurable: true });
+    Object.defineProperty(URL, "revokeObjectURL", { value: revokeObjectURL, configurable: true });
+    const downloads: string[] = [];
+    const clickSpy = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (
+      this: HTMLAnchorElement,
+    ) {
+      downloads.push(this.download);
+    });
+    return { createObjectURL, revokeObjectURL, clickSpy, downloads };
+  }
+
+  function readBlob(blob: Blob): Promise<string> {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result));
+      reader.onerror = () => reject(reader.error);
+      reader.readAsText(blob);
+    });
+  }
+
+  it("builds a dated .md file name", () => {
+    expect(reportMarkdownFilename(new Date("2026-12-24T10:00:00Z"))).toBe(
+      "code-review-session-2026-12-24.md",
+    );
+  });
+
+  it("downloads the same Markdown the Copy button copies, including the extra note", async () => {
+    const { createObjectURL, clickSpy, downloads } = mockDownload();
+    render(<SessionReport report={sampleReport} onRestart={vi.fn()} extra="Finished in 03:12." />);
+    fireEvent.click(screen.getByRole("button", { name: "Download .md" }));
+    expect(createObjectURL).toHaveBeenCalledTimes(1);
+    expect(clickSpy).toHaveBeenCalledTimes(1);
+    expect(downloads[0]).toMatch(/^code-review-session-\d{4}-\d{2}-\d{2}\.md$/);
+    const blob = createObjectURL.mock.calls[0]?.[0] as Blob;
+    expect(blob.type).toBe("text/markdown;charset=utf-8");
+    expect(await readBlob(blob)).toBe(formatReportMarkdown(sampleReport, "Finished in 03:12."));
+    expect(screen.getByText("Downloaded as Markdown")).toBeInTheDocument();
+    expect(document.querySelectorAll("a[download]")).toHaveLength(0);
   });
 });

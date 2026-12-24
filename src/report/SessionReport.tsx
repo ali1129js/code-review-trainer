@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { Report } from "./report";
-import { formatReportMarkdown } from "./reportMarkdown";
+import { downloadReportMarkdown, formatReportMarkdown } from "./reportMarkdown";
 
 interface Props {
   report: Report;
@@ -12,6 +12,7 @@ interface Props {
 export function SessionReport({ report, onRestart, extra }: Props) {
   const { scored, unanswered, points, max, rightDecisions, items } = report;
   const [copyStatus, setCopyStatus] = useState("");
+  const [downloadStatus, setDownloadStatus] = useState("");
 
   async function handleCopyMarkdown() {
     try {
@@ -20,6 +21,11 @@ export function SessionReport({ report, onRestart, extra }: Props) {
     } catch {
       setCopyStatus("Could not copy report");
     }
+  }
+
+  function handleDownloadMarkdown() {
+    downloadReportMarkdown(report, extra);
+    setDownloadStatus("Downloaded as Markdown");
   }
 
   return (
@@ -61,11 +67,17 @@ export function SessionReport({ report, onRestart, extra }: Props) {
         <button type="button" className="btn" onClick={() => void handleCopyMarkdown()}>
           Copy as Markdown
         </button>
+        <button type="button" className="btn" onClick={handleDownloadMarkdown}>
+          Download .md
+        </button>
         <button type="button" className="btn" onClick={() => window.print()}>
           Print
         </button>
         <span role="status" aria-live="polite" className="muted small">
           {copyStatus}
+        </span>
+        <span role="status" aria-live="polite" className="muted small">
+          {downloadStatus}
         </span>
       </div>
     </section>
