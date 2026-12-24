@@ -2,7 +2,13 @@ import { useRef, useState, type ChangeEvent } from "react";
 import { downloadRecordBackup, importRecordBackup, readFileText } from "./backup";
 import { downloadWeakSpotsCsv } from "./weakSpotsCsv";
 import { copyWeakSpotsMarkdown, downloadWeakSpotsMarkdown } from "./weakSpotsMarkdown";
-import { recentReviews, reviewDay, type LoadedRecord, type WeakSpotRecord } from "./record";
+import {
+  onlyNeedsPractice,
+  recentReviews,
+  reviewDay,
+  type LoadedRecord,
+  type WeakSpotRecord,
+} from "./record";
 import { computeRecordStats } from "../lib/recordStats";
 import { weakSpots } from "./record";
 
@@ -18,6 +24,10 @@ interface Props {
 export function WeakSpots({ loaded, record, onImport, scenarioTitles }: Props) {
   const spots = weakSpots(record);
   const recent = recentReviews(record);
+  // CRT-27: not saved, so it starts unchecked on every visit.
+  const [practiceOnly, setPracticeOnly] = useState(false);
+  const recentNeedsPractice = onlyNeedsPractice(recent);
+  const shownRecent = practiceOnly ? recentNeedsPractice : recent;
   const stats = computeRecordStats(record);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [notice, setNotice] = useState<{ kind: "status" | "alert"; text: string } | null>(null);
@@ -175,8 +185,25 @@ export function WeakSpots({ loaded, record, onImport, scenarioTitles }: Props) {
           <h3 id="recent-reviews-title" className="recent-reviews-title">
             Recent reviews
           </h3>
+          {recentNeedsPractice.length > 0 ? (
+            <label className="recent-reviews-filter">
+              <input
+                type="checkbox"
+                checked={practiceOnly}
+                onChange={(event) => setPracticeOnly(event.target.checked)}
+              />{" "}
+              Only needs practice
+            </label>
+          ) : (
+            <p className="muted small">None of your recent reviews need practice.</p>
+          )}
+          {practiceOnly && recentNeedsPractice.length > 0 && (
+            <p role="status" aria-live="polite" className="small">
+              {recentNeedsPractice.length} of {recent.length} recent reviews need practice
+            </p>
+          )}
           <ol className="report-list recent-reviews-list">
-            {recent.map((entry, index) => (
+            {shownRecent.map((entry, index) => (
               <li key={index}>
                 <strong>{scenarioTitles?.get(entry.id) ?? entry.id}</strong>{" "}
                 <span className="muted small">({entry.category})</span>{" "}

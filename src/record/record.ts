@@ -173,3 +173,10 @@ export function reviewDay(at: string): string {
   const d = new Date(at);
   return Number.isNaN(d.getTime()) ? at : d.toISOString().slice(0, 10);
 }
+
+/**
+ * CRT-27: only the entries answered not well (ok false), in the same order. Pure and non-mutating.
+ */
+export function onlyNeedsPractice<T extends { ok: boolean }>(list: readonly T[]): T[] {
+  return list.filter((entry) => !entry.ok);
+}
